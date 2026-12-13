@@ -2,6 +2,31 @@
 
 ResolveIQ is a MERN application for reporting IT incidents, assigning engineers, tracking resolution deadlines, and confirming fixes. See the [development and verification record](CODE0-DEVELOPMENT-EXPERIENCE.md) for the five activities in the project brief.
 
+## Screenshots
+
+![ResolveIQ incident dashboard](evidence/dashboard.png)
+
+<details>
+<summary>Assigning an incident to an engineer</summary>
+
+![Incident assignment screen](evidence/assignment.png)
+
+</details>
+
+<details>
+<summary>Sign-in screen</summary>
+
+![ResolveIQ sign-in screen](evidence/sign-in.png)
+
+</details>
+
+<details>
+<summary>Mobile view</summary>
+
+<img src="evidence/mobile.png" alt="ResolveIQ on a phone" width="320">
+
+</details>
+
 ## Project structure
 
 | Directory | Responsibility |
