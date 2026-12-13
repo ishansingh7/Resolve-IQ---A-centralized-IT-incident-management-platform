@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const SESSION = 'resolveiq.session';
-export const api = axios.create({ baseURL: '/api', timeout: 10000 });
+// Allow time for the hosted API to wake up after inactivity.
+export const api = axios.create({ baseURL: '/api', timeout: import.meta.env.PROD ? 75000 : 10000 });
 
 api.interceptors.request.use(config => {
   const token = sessionStorage.getItem(SESSION);
