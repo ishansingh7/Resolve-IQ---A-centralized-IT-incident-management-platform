@@ -1,0 +1,19 @@
+ResolveIQ browser verification against the built React frontend and local MongoDB
+
+Chrome viewports: 1440 × 960 desktop and 390 × 844 mobile
+Result: passed. No browser console or uncaught page errors on the final run.
+
+Observed API responses during the browser workflow (unique endpoints and results):
+POST /api/auth/register 201
+GET /api/incidents 200
+POST /api/incidents 201
+GET /api/incidents/:id 200
+GET /api/incidents/:id/comments 200
+POST /api/auth/login 200
+GET /api/engineers 200
+PATCH /api/incidents/:id/assignment 200
+GET /api/notifications 200
+PATCH /api/incidents/:id/status 200
+GET /api/auth/me 200
+
+Development startup smoke check: account seeding passed on the first run and preserved accounts on rerun. Administrator sign-in succeeded through the Vite development server and Express API.

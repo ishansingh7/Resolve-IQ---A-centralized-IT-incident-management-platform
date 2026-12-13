@@ -1,0 +1,41 @@
+ResolveIQ automated verification
+v24.20.0
+MongoDB ping: { ok: 1 }
+
+> resolveiq@1.0.0 test
+> node --test
+
+▶ authenticated incident lifecycle, access control, and MongoDB persistence
+  ✔ register, reject duplicate email and privileges, and verify login (1400.6184ms)
+  ✔ validate incident input, enforce scopes, and preserve the SLA from assignment through reopening (1948.5291ms)
+✔ authenticated incident lifecycle, access control, and MongoDB persistence (3487.8095ms)
+✔ all valid impact and urgency pairs follow the documented matrix (5.2056ms)
+✔ impact and urgency reject out-of-range and noninteger input (3.555ms)
+✔ deadlines preserve elapsed hours across dates and offset changes (1.8264ms)
+✔ SLA risk, breach, and resolution use exact deadline boundaries (0.481ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4749.6075
+
+> resolveiq@1.0.0 lint
+> eslint .
+
+ESLint passed.
+
+> resolveiq@1.0.0 build
+> vite build --configLoader native
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1643 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.53 kB │ gzip:   0.33 kB
+dist/assets/index-BmAKqr7H.css   20.21 kB │ gzip:   5.62 kB
+dist/assets/index-BA8yNBn2.js   315.94 kB │ gzip: 100.66 kB
+✓ built in 5.19s

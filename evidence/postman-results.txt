@@ -1,0 +1,25 @@
+ResolveIQ Postman collection run with Newman
+Database: disposable local MongoDB database
+
+Health — HTTP 200
+Anonymous access — HTTP 401
+Register reporter — HTTP 201
+Reject wrong password — HTTP 401
+Reporter login — HTTP 200
+Register another employee — HTTP 201
+Reject employee access to engineer roster — HTTP 403
+Reject invalid impact — HTTP 400
+Report critical incident — HTTP 201
+Reject cross-employee access — HTTP 404
+Administrator login — HTTP 200
+Engineer login — HTTP 200
+Assign engineer — HTTP 200
+Reject skipping work — HTTP 409
+Start work — HTTP 200
+Resolve incident — HTTP 200
+Confirm resolution — HTTP 200
+Reopen incident — HTTP 200
+Retrieve persisted incident — HTTP 200
+
+Requests: 19, failed: 0
+Assertions: 29, failed: 0
