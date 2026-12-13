@@ -1,4 +1,4 @@
-import { CATEGORIES, STATUSES } from '@resolveiq/shared/incidents';
+import { CATEGORIES, STATUSES, WORKLOAD_POINTS } from '@resolveiq/shared/incidents';
 import { deadlineFor, priorityFor, slaStatus } from '@resolveiq/shared/sla';
 import mongoose from 'mongoose';
 import { Comment } from '../models/Comment.js';
@@ -124,7 +124,24 @@ export async function addComment(req, res) {
 }
 
 export async function listEngineers(_req, res) {
-  res.json(await User.find({ role: 'engineer', active: { $ne: false } }).select(PEOPLE).sort({ name: 1 }).lean());
+  const [engineers, totals] = await Promise.all([
+    User.find({ role: 'engineer', active: { $ne: false } }).select(PEOPLE).sort({ name: 1, _id: 1 }).lean(),
+    Incident.aggregate([
+      { $match: { assignee: { $ne: null }, status: { $in: ['Open', 'In Progress', 'Reopened'] } } },
+      { $group: { _id: { engineer: '$assignee', priority: '$priority' }, count: { $sum: 1 } } },
+    ]),
+  ]);
+  const roster = engineers.map(engineer => ({ ...engineer, activeIncidents: 0, workloadPoints: 0 }));
+  const byId = new Map(roster.map(engineer => [String(engineer._id), engineer]));
+  for (const { _id, count } of totals) {
+    const engineer = byId.get(String(_id.engineer));
+    if (!engineer) continue;
+    engineer.activeIncidents += count;
+    engineer.workloadPoints += count * WORKLOAD_POINTS[_id.priority];
+  }
+  // Stable sorting preserves name and ID order when workloads and counts match.
+  roster.sort((a, b) => a.workloadPoints - b.workloadPoints || a.activeIncidents - b.activeIncidents);
+  res.json(roster.map((engineer, index) => ({ ...engineer, recommended: index === 0 })));
 }
 
 export async function listNotifications(req, res) {

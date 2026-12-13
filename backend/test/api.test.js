@@ -180,4 +180,44 @@ test('authenticated incident lifecycle, access control, and MongoDB persistence'
     assert.ok(audit.some(entry => entry.type === 'Account' && entry.action.includes('deactivated')));
     assert.ok(audit.some(entry => entry.type === 'Incident' && entry.subject === ticket.title));
   });
+
+  await t.test('recommend the lightest active workload and allow a manual override', async () => {
+    const { token } = await login('admin@example.test');
+    const roster = () => call('/engineers', 200, { token });
+    const [original] = await roster();
+    assert.equal(original.workloadPoints, 5); // Reopened critical VPN incident
+    const passwordHash = await hashPassword(password);
+    const [priya, rahul] = await User.create(['Priya', 'Rahul'].map(name => ({
+      name, role: 'engineer', email: name.toLowerCase() + '@example.test', passwordHash,
+    })));
+    assert.deepEqual((await roster()).map(e => [e.name, e.recommended]), [
+      ['Priya', true], ['Rahul', false], ['Engineer', false],
+    ]);
+
+    const reporter = await User.findOne({ role: 'employee' });
+    const ticket = (assignee, priority, status) => ({
+      title: 'Workload test', description: 'Test incident', category: 'Other',
+      reporter: reporter._id, assignee, impact: 1, urgency: 1, score: 1,
+      priority, status, slaHours: 2, slaDeadline: new Date(),
+    });
+    await Incident.create([
+      ticket(priya, 'Low', 'Open'), ticket(priya, 'High', 'In Progress'),
+      ticket(priya, 'Critical', 'Resolved'), ticket(priya, 'High', 'Closed'),
+      ticket(rahul, 'Medium', 'Open'), ticket(rahul, 'Critical', 'Open'),
+    ]);
+    assert.deepEqual((await roster()).map(e => [e.name, e.activeIncidents, e.workloadPoints, e.recommended]), [
+      ['Priya', 2, 4, true], ['Engineer', 1, 5, false], ['Rahul', 2, 7, false],
+    ]);
+    const unassigned = await Incident.findOne({ title: 'New critical incident' });
+    assert.equal(unassigned.assignee, null);
+    const assign = assignee => call('/incidents/' + unassigned._id + '/assignment', 200, {
+      method: 'PATCH', body: { assignee }, token,
+    });
+    await assign(rahul._id);
+    assert.equal((await roster()).find(e => e.name === 'Rahul').workloadPoints, 12);
+    await assign(priya._id);
+    assert.deepEqual((await roster()).map(e => [e.name, e.workloadPoints, e.recommended]), [
+      ['Engineer', 5, true], ['Rahul', 7, false], ['Priya', 9, false],
+    ]);
+  });
 });

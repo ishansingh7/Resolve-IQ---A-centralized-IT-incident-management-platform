@@ -70,6 +70,12 @@ For a production build, run `npm run build` to write the frontend to `frontend/d
 
 **Audit log** shows the latest 100 incident, account, and SLA policy events. Assignment, status, and comment notifications are available to participants who can access the incident.
 
+## Engineer recommendations
+
+Open an active incident as an administrator to compare engineers. The list recommends the active engineer with the fewest workload points. Open, In Progress, and Reopened incidents contribute 1 point for Low, 2 for Medium, 3 for High, and 5 for Critical. Resolved and Closed incidents contribute zero.
+
+Ties favor fewer active incidents, then alphabetical order. The list refreshes every 30 seconds and after assignment. Check availability and expertise before selecting an engineer and clicking **Assign** or **Reassign**.
+
 ## Priority and SLA
 
 Impact and urgency are integers from 1 through 5. The score is their product. Targets are elapsed hours from creation.
@@ -100,7 +106,7 @@ Use the token returned by login or registration as `Authorization: Bearer <token
 | PATCH | `/api/incidents/:id/assignment` | Assign an engineer by `assignee` ID |
 | PATCH | `/api/incidents/:id/status` | Change `status` and include `resolution` when resolving |
 | GET / POST | `/api/incidents/:id/comments` | Read comments or add one with `body` |
-| GET | `/api/engineers` | List engineers as an administrator |
+| GET | `/api/engineers` | List active engineers by workload with counts, points, and a recommendation (administrators only) |
 | GET | `/api/notifications` | Read assignment, status, and comment updates |
 | GET | `/api/sla-policies` | Read effective priority targets |
 | GET / POST | `/api/admin/users` | List users or add an employee or engineer as an administrator |

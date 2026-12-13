@@ -5,6 +5,7 @@ import { priorityFor } from '@resolveiq/shared/sla';
 import { api } from '../../api/client.js';
 import Panel from '../../components/Panel.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
+import EngineerAssignment from './EngineerAssignment.jsx';
 import { IncidentDiscussion } from './IncidentDiscussion.jsx';
 import { Badge, displayDate, SlaCell } from './IncidentList.jsx';
 
@@ -51,25 +52,17 @@ const ACTIONS = { 'In Progress': 'Start investigation', Closed: 'Confirm and clo
 
 export function IncidentDetail({ id, user, now, onClose, onUpdated }) {
   const [incident, setIncident] = useState(null);
-  const [engineers, setEngineers] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [assignee, setAssignee] = useState('');
   const [resolution, setResolution] = useState('');
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     let current = true;
     const path = `/incidents/${id}`;
-    Promise.all([api.get(path), user.role === 'administrator' ? api.get('/engineers') : []])
-      .then(([data, staff]) => {
-        if (!current) return;
-        setIncident(data);
-        setEngineers(staff);
-        setAssignee(data.assignee?._id ?? '');
-      }).catch(failure => { if (current) setError(failure.message); });
+    api.get(path).then(data => { if (current) setIncident(data); }).catch(failure => { if (current) setError(failure.message); });
     return () => { current = false; };
-  }, [id, user.role, refresh]);
+  }, [id, refresh]);
 
   async function apply(operation) {
     setBusy(true);
@@ -103,10 +96,12 @@ export function IncidentDetail({ id, user, now, onClose, onUpdated }) {
       </dl>
       <section><h3>Description</h3><p className="body-text">{incident.description}</p></section>
       {incident.resolution && <section><h3>Resolution</h3><p className="body-text">{incident.resolution}</p></section>}
-      {user.role === 'administrator' && !['Resolved', 'Closed'].includes(incident.status) && <form className="inline-form" onSubmit={event => { event.preventDefault(); change('assignment', { assignee }); }}>
-        <label><span id="incident-assignee-label">Assign engineer</span><select aria-labelledby="incident-assignee-label" value={assignee} onChange={event => setAssignee(event.target.value)} required><option value="">{engineers.length ? 'Select an engineer' : 'No engineers available'}</option>{engineers.map(engineer => <option key={engineer._id} value={engineer._id}>{engineer.name}</option>)}</select></label>
-        <button className="secondary" disabled={!assignee || assignee === incident.assignee?._id || busy}>{incident.assignee ? 'Reassign' : 'Assign'}</button>
-      </form>}
+      {user.role === 'administrator' && !['Resolved', 'Closed'].includes(incident.status) && <EngineerAssignment
+        key={incident.assignee?._id ?? 'unassigned'}
+        current={incident.assignee?._id}
+        busy={busy}
+        onAssign={assignee => change('assignment', { assignee })}
+      />}
       {incident.actions.includes('Resolved') && <form className="form-stack" onSubmit={event => { event.preventDefault(); change('status', { status: 'Resolved', resolution }); }}>
         <label>Resolution notes<textarea rows="3" maxLength="2000" value={resolution} onChange={event => setResolution(event.target.value)} required /></label>
         <div className="detail-actions"><button className="primary" disabled={busy}>Mark resolved</button></div>

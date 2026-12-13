@@ -1,4 +1,4 @@
-import { CATEGORIES, STATUSES } from '@resolveiq/shared/incidents';
+import { CATEGORIES, STATUSES, WORKLOAD_POINTS } from '@resolveiq/shared/incidents';
 import { POLICIES, slaStatus } from '@resolveiq/shared/sla';
 import { CircleCheck, Clock3, Gauge, Hourglass, Inbox, Ticket, TriangleAlert } from 'lucide-react';
 import { Badge } from '../incidents/IncidentList.jsx';
@@ -68,25 +68,28 @@ export function OrganizationAnalytics({ incidents }) {
 
 export function EngineerWorkload({ incidents, now }) {
   const { data, error, loading, reload } = useApiData('/admin/users');
-  const rows = new Map(data?.filter(user => user.role === 'engineer').map(user => [user._id, { ...user, pending: 0, overdue: 0, completed: 0 }]));
+  const rows = new Map(data?.filter(user => user.role === 'engineer').map(user => [user._id, { ...user, points: 0, pending: 0, overdue: 0, completed: 0 }]));
   for (const incident of incidents) {
     if (!incident.assignee) continue;
     const { _id, name } = incident.assignee;
-    if (!rows.has(_id)) rows.set(_id, { _id, name, active: false, pending: 0, overdue: 0, completed: 0 });
+    if (!rows.has(_id)) rows.set(_id, { _id, name, active: false, points: 0, pending: 0, overdue: 0, completed: 0 });
     const row = rows.get(_id);
     if (isCompleted(incident)) row.completed++;
-    else row.pending++;
+    else {
+      row.pending++;
+      row.points += WORKLOAD_POINTS[incident.priority];
+    }
     if (isOverdue(incident, now)) row.overdue++;
   }
-  const sorted = [...rows.values()].sort((a, b) => b.pending - a.pending || a.name.localeCompare(b.name));
+  const sorted = [...rows.values()].sort((a, b) => b.points - a.points || b.pending - a.pending || a.name.localeCompare(b.name));
 
   return <section className="surface" aria-label="Engineer workload">
     {(loading || error) && <div className="surface-padding"><ResourceState {...{ error, loading, reload }} label="engineers" /></div>}
     {data && (sorted.length ? <div className="table-wrap"><table className="workspace-table" role="table">
-      <thead><tr><th scope="col">Engineer</th><th scope="col">Pending</th><th scope="col">Overdue</th><th scope="col">Completed</th></tr></thead>
+      <thead><tr><th scope="col">Engineer</th><th scope="col">Points</th><th scope="col">Pending</th><th scope="col">Overdue</th><th scope="col">Completed</th></tr></thead>
       <tbody role="rowgroup">{sorted.map(row => <tr role="row" key={row._id}>
         <td role="cell"><strong>{row.name}</strong>{!row.active && <small><Badge value="Unavailable" /></small>}</td>
-        <td role="cell" data-label="Pending">{row.pending}</td><td role="cell" data-label="Overdue">{row.overdue}</td><td role="cell" data-label="Completed">{row.completed}</td>
+        <td role="cell" data-label="Points">{row.points}</td><td role="cell" data-label="Pending">{row.pending}</td><td role="cell" data-label="Overdue">{row.overdue}</td><td role="cell" data-label="Completed">{row.completed}</td>
       </tr>)}</tbody>
     </table></div> : <p className="surface-padding muted">No IT engineers yet.</p>)}
   </section>;
