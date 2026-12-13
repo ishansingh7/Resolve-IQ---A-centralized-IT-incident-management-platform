@@ -1,5 +1,5 @@
 import { createApp } from './app.js';
-import { connectDatabase } from './db.js';
+import { connectDatabase } from './config/database.js';
 
 const port = Number(process.env.PORT ?? 3001);
 const app = createApp(process.env.JWT_SECRET);

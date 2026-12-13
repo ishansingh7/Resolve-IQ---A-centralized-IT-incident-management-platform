@@ -1,7 +1,10 @@
 import { MANAGED_ROLES, ROLE_LABELS } from '@resolveiq/shared/roles';
 import mongoose from 'mongoose';
-import { Incident, SlaPolicy, User } from '../models.js';
-import { hashPassword, HttpError, normalizeEmail, requiredText } from '../services.js';
+import { Incident } from '../models/Incident.js';
+import { SlaPolicy } from '../models/SlaPolicy.js';
+import { User } from '../models/User.js';
+import { hashPassword, normalizeEmail, requiredText } from '../utils/validation.js';
+import { HttpError } from '../utils/HttpError.js';
 
 function directoryEntry({ _id, name, email, role, active, createdAt }) {
   return { _id, name, email, role, active: active !== false, createdAt };

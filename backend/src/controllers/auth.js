@@ -2,8 +2,9 @@ import { ROLES } from '@resolveiq/shared/roles';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { User } from '../models.js';
-import { hashPassword, HttpError, normalizeEmail, requiredText, validPassword } from '../services.js';
+import { User } from '../models/User.js';
+import { hashPassword, normalizeEmail, requiredText, validPassword } from '../utils/validation.js';
+import { HttpError } from '../utils/HttpError.js';
 
 const DUMMY_HASH = '$2b$12$EJCqm65mPpzkrIBs23f5EO3vFAUsnuUL4nCyHUZiNpFQxbUDuTPGC';
 

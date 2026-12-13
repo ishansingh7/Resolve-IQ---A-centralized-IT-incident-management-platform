@@ -4,9 +4,11 @@ import { once } from 'node:events';
 import test from 'node:test';
 import mongoose from 'mongoose';
 import { createApp } from '../src/app.js';
-import { connectDatabase } from '../src/db.js';
-import { Comment, Incident, User } from '../src/models.js';
-import { hashPassword } from '../src/services.js';
+import { connectDatabase } from '../src/config/database.js';
+import { Comment } from '../src/models/Comment.js';
+import { Incident } from '../src/models/Incident.js';
+import { User } from '../src/models/User.js';
+import { hashPassword } from '../src/utils/validation.js';
 
 test('authenticated incident lifecycle, access control, and MongoDB persistence', { skip: !process.env.TEST_MONGODB_URI }, async t => {
   const dbName = `resolveiq_test_${randomUUID().replaceAll('-', '')}`;

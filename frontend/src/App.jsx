@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api, hasToken } from './api.js';
-import { Session } from './auth/Session.js';
-import SignIn from './auth/SignIn.jsx';
+import { api, hasToken } from './api/client.js';
+import { Session } from './features/auth/Session.js';
+import SignIn from './features/auth/SignIn.jsx';
 import Brand from './components/Brand.jsx';
-import Home from './home/Home.jsx';
-import Dashboard from './workspace/Dashboard.jsx';
+import Home from './features/home/Home.jsx';
+import Dashboard from './features/workspace/Dashboard.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);

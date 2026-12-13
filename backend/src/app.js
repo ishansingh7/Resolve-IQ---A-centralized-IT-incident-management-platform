@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { createApiRouter } from './routes.js';
-import { HttpError } from './services.js';
+import { createApiRouter } from './routes/api.js';
+import { HttpError } from './utils/HttpError.js';
 
 export function createApp(secret) {
   if (!secret || Buffer.byteLength(secret, 'utf8') < 32) throw new Error('Set JWT_SECRET to at least 32 bytes.');

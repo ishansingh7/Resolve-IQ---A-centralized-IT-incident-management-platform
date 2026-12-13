@@ -1,29 +1,29 @@
 # ResolveIQ
 
-ResolveIQ is a MERN application for reporting IT incidents, assigning engineers, tracking resolution deadlines, and confirming fixes. See the [development and verification record](CODE0-DEVELOPMENT-EXPERIENCE.md) for the five activities in the project brief.
+ResolveIQ is a MERN application for reporting IT incidents, assigning engineers, tracking resolution deadlines, and confirming fixes.
 
 ## Screenshots
 
-![ResolveIQ incident dashboard](evidence/dashboard.png)
+![ResolveIQ incident dashboard](docs/screenshots/dashboard.png)
 
 <details>
 <summary>Assigning an incident to an engineer</summary>
 
-![Incident assignment screen](evidence/assignment.png)
+![Incident assignment screen](docs/screenshots/assignment.png)
 
 </details>
 
 <details>
 <summary>Sign-in screen</summary>
 
-![ResolveIQ sign-in screen](evidence/sign-in.png)
+![ResolveIQ sign-in screen](docs/screenshots/sign-in.png)
 
 </details>
 
 <details>
 <summary>Mobile view</summary>
 
-<img src="evidence/mobile.png" alt="ResolveIQ on a phone" width="320">
+<img src="docs/screenshots/mobile.png" alt="ResolveIQ on a phone" width="320">
 
 </details>
 
@@ -31,10 +31,11 @@ ResolveIQ is a MERN application for reporting IT incidents, assigning engineers,
 
 | Directory | Responsibility |
 |---|---|
-| `frontend/` | React and Vite. `src/auth/` handles sign-in and profiles, `src/workspace/` contains the role dashboards, `src/incidents/` contains the incident queue and forms, and `src/admin/` contains administration screens. |
-| `backend/` | Express and MongoDB. `src/routes.js` defines the API, `src/controllers/` handles authentication and incident requests, and `src/models.js` defines MongoDB schemas. Integration tests live in `test/`. |
-| `shared/` | Incident categories, lifecycle statuses, and priority and SLA rules used by both packages. |
-| `evidence/` | Postman collection, test results, and screenshots. |
+| `frontend/src/` | React screens grouped by feature, shared components, hooks, and the API client. |
+| `backend/src/` | Express routes, controllers, database configuration, and Mongoose models. |
+| `backend/scripts/` | Account setup for administrators and engineers. |
+| `shared/` | Roles, incident categories, status values, and SLA rules used by both apps. |
+| `docs/` | [Development notes](docs/development.md), screenshots, Postman collection, and test results. |
 
 The packages use npm workspaces and one lockfile. Install dependencies and run commands from the repository root.
 
@@ -44,13 +45,13 @@ Use Node.js 22 or later and a running MongoDB instance. In PowerShell, run the f
 
 ```powershell
 npm ci
-Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
 node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 ```
 
-Set `JWT_SECRET` in `.env` to the generated value and set `MONGODB_URI` if your database differs from the example. To provision the administrator and engineer, set their seed emails and passwords in `.env`, then run `npm run seed`. Seed passwords must contain at least eight characters and fit within bcrypt’s 72-byte limit. Running the seed again preserves existing accounts with the expected roles.
+Set `JWT_SECRET` in `backend/.env` to the generated value and set `MONGODB_URI` if your database differs from the example. To provision the administrator and engineer, set their seed emails and passwords in `backend/.env`, then run `npm run seed`. Seed passwords must contain at least eight characters and fit within bcrypt’s 72-byte limit. Running the seed again preserves existing accounts with the expected roles.
 
-Run `npm run dev` and open `http://localhost:5173`. To start each side in its own terminal, run `npm run dev:api` for Express and `npm run dev:web` for Vite. Vite proxies `/api` to Express using `PORT` from the root environment. Employees register on the sign-in screen. To sign in, select Employee, IT Engineer, or Administrator and enter the credentials for that role. Administrators and engineers use their seeded credentials.
+Run `npm run dev` and open `http://localhost:5173`. To start each side in its own terminal, run `npm run dev:api` for Express and `npm run dev:web` for Vite. Vite proxies `/api` to Express using `PORT` from `backend/.env`. Employees register on the sign-in screen. To sign in, select Employee, IT Engineer, or Administrator and enter the credentials for that role. Administrators and engineers use their seeded credentials.
 
 For a production build, run `npm run build` to write the frontend to `frontend/dist/`. Then run `npm start` to serve the built frontend and API from Express at `http://localhost:3001` with the default `PORT`.
 
@@ -116,4 +117,4 @@ npm run build
 
 Without `TEST_MONGODB_URI`, `npm test` runs the SLA unit tests and skips the API integration test. The integration test creates and drops a uniquely named disposable database, so the test connection needs privileges for that database. Use a local test instance.
 
-To run the [Postman collection](evidence/ResolveIQ.postman_collection.json), import it and set `baseUrl`, `adminEmail`, `adminPassword`, `engineerEmail`, and `engineerPassword` for a local test instance. Run the collection in order. It registers two disposable-domain employee accounts and creates one incident. The [recorded Newman run](evidence/postman-results.txt) used an isolated local database.
+To run the [Postman collection](docs/postman/ResolveIQ.postman_collection.json), import it and set `baseUrl`, `adminEmail`, `adminPassword`, `engineerEmail`, and `engineerPassword` for a local test instance. Run the collection in order. It registers two disposable-domain employee accounts and creates one incident. The [recorded Newman run](docs/test-results/postman-results.txt) used an isolated local database.

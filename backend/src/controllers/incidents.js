@@ -1,9 +1,13 @@
 import { CATEGORIES, STATUSES } from '@resolveiq/shared/incidents';
 import { deadlineFor, priorityFor, slaStatus } from '@resolveiq/shared/sla';
 import mongoose from 'mongoose';
-import { Comment, Incident, User } from '../models.js';
-import { effectivePolicies } from '../policies.js';
-import { actionsFor, HttpError, requiredText, scopeFor } from '../services.js';
+import { Comment } from '../models/Comment.js';
+import { Incident } from '../models/Incident.js';
+import { User } from '../models/User.js';
+import { effectivePolicies } from './slaPolicies.js';
+import { actionsFor, scopeFor } from '../services/incidentAccess.js';
+import { HttpError } from '../utils/HttpError.js';
+import { requiredText } from '../utils/validation.js';
 
 const PEOPLE = 'name email role';
 
